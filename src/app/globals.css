@@ -1,26 +1,207 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Gen Studio exact color system */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fffcfb;
+  --surface: #f5f2f0;
+  --surface-elevated: #ece7e4;
+  --inverted-bg: #121212;
+  --inverted-fg: #fffcfb;
+  --fg: #121212;
+  --fg-strong: #111111;
+  --fg-body: #3a3a3a;
+  --fg-muted: rgba(18, 18, 18, 0.6);
+  --border: rgba(18, 18, 18, 0.15);
+  --border-strong: rgba(18, 18, 18, 0.3);
+  --accent: #e9281f;
+  --accent-fg: #fffcfb;
+  --accent-soft: rgba(233, 40, 31, 0.1);
+}
+
+.dark {
+  --bg: #121212;
+  --surface: #1a1a19;
+  --surface-elevated: #232321;
+  --inverted-bg: #fffcfb;
+  --inverted-fg: #121212;
+  --fg: #fffcfb;
+  --fg-strong: #fffcfb;
+  --fg-body: #d6d3ce;
+  --fg-muted: rgba(255, 252, 251, 0.6);
+  --border: rgba(255, 252, 251, 0.15);
+  --border-strong: rgba(255, 252, 251, 0.3);
+  --accent: #ed524a;
+  --accent-fg: #fffcfb;
+  --accent-soft: rgba(237, 82, 74, 0.14);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-inverted-bg: var(--inverted-bg);
+  --color-inverted-fg: var(--inverted-fg);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  transition:
+    background-color 0.28s ease,
+    color 0.28s ease;
+}
+
+/* Subtle static film grain overlay (~3% opacity, no animation) */
+.noise-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Gen Studio fluid editorial typography */
+.text-hero-serif {
+  font-size: clamp(2.65rem, 8.2vw, 7.25rem);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+}
+
+.text-hero-statement {
+  font-size: clamp(1.5rem, 4.3vw, 3.85rem);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+}
+
+.text-mega-serif {
+  font-size: clamp(2.75rem, 7.8vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.text-statement-serif {
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+/* Scattered organic upward-floating skill animation (GPU transform only) */
+@keyframes skill-rise-sway {
+  0% {
+    transform: translate3d(0, 108dvh, 0) rotate(var(--tilt, 0deg));
+  }
+  25% {
+    transform: translate3d(var(--sway, 12px), 74dvh, 0)
+      rotate(calc(var(--tilt, 0deg) + 2deg));
+  }
+  50% {
+    transform: translate3d(calc(var(--sway, 12px) * -0.85), 40dvh, 0)
+      rotate(calc(var(--tilt, 0deg) - 2deg));
+  }
+  75% {
+    transform: translate3d(calc(var(--sway, 12px) * 0.65), 6dvh, 0)
+      rotate(calc(var(--tilt, 0deg) + 1.5deg));
+  }
+  100% {
+    transform: translate3d(0, -28dvh, 0) rotate(var(--tilt, 0deg));
+  }
+}
+
+.animate-skill-rise {
+  animation: skill-rise-sway var(--rise-dur, 20s) linear var(--rise-delay, 0s)
+    infinite;
+}
+
+/* Marquee animation (GPU transform only) */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 40s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .animate-skill-rise {
+    animation: none;
+  }
+}
+
+/* Theme-matched custom scrollbar */
+:not(.no-scrollbar)::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+:not(.no-scrollbar)::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--accent) 78%, transparent);
+  border-radius: 9999px;
+  border: 2px solid var(--bg);
+  transition: background-color 0.2s ease;
+}
+
+:not(.no-scrollbar)::-webkit-scrollbar-thumb:hover,
+:not(.no-scrollbar)::-webkit-scrollbar-thumb:active {
+  background-color: var(--accent);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
